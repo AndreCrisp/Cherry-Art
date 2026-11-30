@@ -8,19 +8,7 @@ const right = new Vector3(0.79, -0.37, -0.06)
 const joint = new Vector3(-0.04, 1.58, 0.08)
 const stemTip = new Vector3(0.66, 1.30, 0.14)
 const stemColor = '#800b12'
-const stemTipColor = '#173b26'
 const stemRadius = 0.067
-
-function groupStemMaterials(geometry) {
-  if (!geometry) return
-  const { path, tubularSegments, radialSegments } = geometry.parameters
-  const indicesPerRing = radialSegments * 6
-  const jointRing = Math.round(tubularSegments * path.curves[0].getLength() / path.getLength())
-  const tipStart = jointRing * indicesPerRing
-  geometry.clearGroups()
-  geometry.addGroup(0, tipStart, 0)
-  geometry.addGroup(tipStart, geometry.index.count - tipStart, 1)
-}
 
 function Fruit({ center, scale, segments, rotation }) {
   const geometry = useMemo(() => {
@@ -83,9 +71,8 @@ function Sculpture({ hero, motion, compact, pointer }) {
       <Fruit center={left} scale={[0.84, 0.86, 0.79]} rotation={[0, 0, -0.08]} segments={compact ? 32 : 64} />
       <Fruit center={right} scale={[0.77, 0.81, 0.74]} rotation={[0, 0, 0.15]} segments={compact ? 32 : 64} />
       <mesh>
-        <tubeGeometry ref={groupStemMaterials} args={[mainStem, compact ? 32 : 64, stemRadius, 10, false]} />
-        <meshStandardMaterial attach="material-0" color={stemColor} roughness={0.36} />
-        <meshStandardMaterial attach="material-1" color={stemTipColor} roughness={0.36} />
+        <tubeGeometry args={[mainStem, compact ? 32 : 64, stemRadius, 10, false]} />
+        <meshStandardMaterial color={stemColor} roughness={0.36} />
       </mesh>
       <mesh>
         <tubeGeometry args={[branchStem, compact ? 32 : 64, 0.055, 10, false]} />
@@ -93,7 +80,7 @@ function Sculpture({ hero, motion, compact, pointer }) {
       </mesh>
       <mesh position={stemTip}>
         <sphereGeometry args={[stemRadius, 12, 8]} />
-        <meshStandardMaterial color={stemTipColor} roughness={0.36} />
+        <meshStandardMaterial color={stemColor} roughness={0.36} />
       </mesh>
     </group>
   )
