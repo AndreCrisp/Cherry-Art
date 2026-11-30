@@ -8,7 +8,19 @@ const right = new Vector3(0.79, -0.37, -0.06)
 const joint = new Vector3(-0.04, 1.58, 0.08)
 const stemTip = new Vector3(0.66, 1.30, 0.14)
 const stemColor = '#800b12'
+const stemTipColor = '#173b26'
 const stemRadius = 0.067
+
+function groupStemMaterials(geometry) {
+  if (!geometry) return
+  const { tubularSegments, radialSegments } = geometry.parameters
+  const indicesPerRing = radialSegments * 6
+  const tipRings = Math.round(tubularSegments * 0.11)
+  const tipStart = (tubularSegments - tipRings) * indicesPerRing
+  geometry.clearGroups()
+  geometry.addGroup(0, tipStart, 0)
+  geometry.addGroup(tipStart, tipRings * indicesPerRing, 1)
+}
 
 function Fruit({ center, scale, segments, rotation }) {
   const geometry = useMemo(() => {
@@ -37,7 +49,7 @@ function Fruit({ center, scale, segments, rotation }) {
 
 function Sculpture({ hero, motion, compact, pointer }) {
   const group = useRef(null)
-  const stems = useMemo(() => {
+  const [mainStem, branchStem] = useMemo(() => {
     const mainStem = new CurvePath()
     mainStem.add(new CubicBezierCurve3(
       left.clone().add(new Vector3(0.05, 0.64, 0)), new Vector3(-0.67, 0.94, 0.24),
@@ -70,15 +82,18 @@ function Sculpture({ hero, motion, compact, pointer }) {
     <group ref={group} rotation={[0, 0, -0.18]} position={[0, -0.24, 0]}>
       <Fruit center={left} scale={[0.84, 0.86, 0.79]} rotation={[0, 0, -0.08]} segments={compact ? 32 : 64} />
       <Fruit center={right} scale={[0.77, 0.81, 0.74]} rotation={[0, 0, 0.15]} segments={compact ? 32 : 64} />
-      {stems.map((stem, index) => (
-        <mesh key={index}>
-          <tubeGeometry args={[stem, compact ? 32 : 64, index === 0 ? stemRadius : 0.055, 10, false]} />
-          <meshStandardMaterial color={stemColor} roughness={0.36} />
-        </mesh>
-      ))}
+      <mesh>
+        <tubeGeometry ref={groupStemMaterials} args={[mainStem, compact ? 32 : 64, stemRadius, 10, false]} />
+        <meshStandardMaterial attach="material-0" color={stemColor} roughness={0.36} />
+        <meshStandardMaterial attach="material-1" color={stemTipColor} roughness={0.36} />
+      </mesh>
+      <mesh>
+        <tubeGeometry args={[branchStem, compact ? 32 : 64, 0.055, 10, false]} />
+        <meshStandardMaterial color={stemColor} roughness={0.36} />
+      </mesh>
       <mesh position={stemTip}>
         <sphereGeometry args={[stemRadius, 12, 8]} />
-        <meshStandardMaterial color={stemColor} roughness={0.36} />
+        <meshStandardMaterial color={stemTipColor} roughness={0.36} />
       </mesh>
     </group>
   )
