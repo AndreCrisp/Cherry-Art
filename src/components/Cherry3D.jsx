@@ -1,11 +1,14 @@
 ﻿import { useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
-import { CubicBezierCurve3, SphereGeometry, Vector3, MathUtils } from 'three'
+import { CubicBezierCurve3, CurvePath, SphereGeometry, Vector3, MathUtils } from 'three'
 
 const left = new Vector3(-0.84, -0.24, 0.18)
 const right = new Vector3(0.79, -0.37, -0.06)
-const joint = new Vector3(0.22, 1.58, 0.01)
+const joint = new Vector3(-0.04, 1.58, 0.08)
+const stemTip = new Vector3(0.66, 1.30, 0.14)
+const stemColor = '#800b12'
+const stemRadius = 0.067
 
 function Fruit({ center, scale, segments, rotation }) {
   const geometry = useMemo(() => {
@@ -34,17 +37,24 @@ function Fruit({ center, scale, segments, rotation }) {
 
 function Sculpture({ hero, motion, compact, pointer }) {
   const group = useRef(null)
-  const stems = useMemo(() => [
-    new CubicBezierCurve3(
-      left.clone().add(new Vector3(0.05, 0.64, 0)), new Vector3(-0.47, 0.87, 0.26),
-      new Vector3(0.44, 1.06, 0.04), joint,
-    ),
-    new CubicBezierCurve3(
-      right.clone().add(new Vector3(0, 0.58, 0)), new Vector3(0.55, 0.74, -0.20),
-      new Vector3(0.94, 1.31, -0.15), joint,
-    ),
-    new CubicBezierCurve3(joint, new Vector3(0.02, 1.64, 0.04), new Vector3(-0.15, 1.72, 0.13), new Vector3(-0.28, 1.86, 0.19)),
-  ], [])
+  const stems = useMemo(() => {
+    const mainStem = new CurvePath()
+    mainStem.add(new CubicBezierCurve3(
+      left.clone().add(new Vector3(0.05, 0.64, 0)), new Vector3(-0.67, 0.94, 0.24),
+      new Vector3(-0.31, 1.43, 0.12), joint,
+    ))
+    mainStem.add(new CubicBezierCurve3(
+      joint, new Vector3(0.45, 1.85, 0.01), new Vector3(0.76, 1.63, 0.08), stemTip,
+    ))
+
+    return [
+      mainStem,
+      new CubicBezierCurve3(
+        right.clone().add(new Vector3(0, 0.58, 0)), new Vector3(0.42, 0.60, -0.16),
+        new Vector3(-0.10, 0.99, -0.08), joint,
+      ),
+    ]
+  }, [])
 
   useFrame(({ clock }, delta) => {
     if (!motion) return
@@ -62,10 +72,14 @@ function Sculpture({ hero, motion, compact, pointer }) {
       <Fruit center={right} scale={[0.77, 0.81, 0.74]} rotation={[0, 0, 0.15]} segments={compact ? 32 : 64} />
       {stems.map((stem, index) => (
         <mesh key={index}>
-          <tubeGeometry args={[stem, compact ? 24 : 48, index === 2 ? 0.053 : 0.042, 8, false]} />
-          <meshStandardMaterial color={index === 2 ? '#574320' : '#4e5a26'} roughness={0.47} />
+          <tubeGeometry args={[stem, compact ? 32 : 64, index === 0 ? stemRadius : 0.055, 10, false]} />
+          <meshStandardMaterial color={stemColor} roughness={0.36} />
         </mesh>
       ))}
+      <mesh position={stemTip}>
+        <sphereGeometry args={[stemRadius, 12, 8]} />
+        <meshStandardMaterial color={stemColor} roughness={0.36} />
+      </mesh>
     </group>
   )
 }
