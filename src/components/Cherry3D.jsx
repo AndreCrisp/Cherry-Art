@@ -13,13 +13,13 @@ const stemRadius = 0.067
 
 function groupStemMaterials(geometry) {
   if (!geometry) return
-  const { tubularSegments, radialSegments } = geometry.parameters
+  const { path, tubularSegments, radialSegments } = geometry.parameters
   const indicesPerRing = radialSegments * 6
-  const tipRings = Math.round(tubularSegments * 0.11)
-  const tipStart = (tubularSegments - tipRings) * indicesPerRing
+  const jointRing = Math.round(tubularSegments * path.curves[0].getLength() / path.getLength())
+  const tipStart = jointRing * indicesPerRing
   geometry.clearGroups()
   geometry.addGroup(0, tipStart, 0)
-  geometry.addGroup(tipStart, tipRings * indicesPerRing, 1)
+  geometry.addGroup(tipStart, geometry.index.count - tipStart, 1)
 }
 
 function Fruit({ center, scale, segments, rotation }) {
